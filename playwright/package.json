@@ -1,0 +1,16 @@
+{
+ "name": "playwright-mini-framework",
+ "version": "0.1.0",
+ "private": true,
+ "scripts": {
+  "test": "playwright test",
+  "test:headed": "playwright test --headed",
+  "test:report": "allure generate ./allure-results --clean && allure open",
+  "install-browsers": "npx playwright install"
+ },
+ "devDependencies": {
+  "@playwright/test": "^1.36.0",
+  "@types/node": "^24.10.1",
+  "allure-playwright": "^2.0.0"
+ }
+}
