@@ -1,0 +1,44 @@
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+# Install Java 17
+- task: JavaToolInstaller@0
+  inputs:
+    versionSpec: '17'
+  displayName: 'Install Java 17'
+
+# Pass Selenium env variables as system properties
+- script: |
+    cd selenium-java
+    mvn -B -DbaseUrl="$(baseUrl)" -Dusername="$(username)" -Dpassword="$(password)" test
+  displayName: 'Run Selenium Tests'
+
+# Publish surefire JUnit results
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: '**/target/surefire-reports/*.xml'
+    failTaskOnFailedTests: true
+  displayName: 'Publish Selenium Test Results'
+
+# Publish Allure results (optional)
+- task: CopyFiles@2
+  inputs:
+    Contents: 'selenium-java/allure-results/**'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)/allure-results'
+  condition: succeededOrFailed()
+  displayName: 'Collect Allure Results'
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: '$(Build.ArtifactStagingDirectory)/allure-results'
+    artifactName: 'selenium-allure-results'
+  condition: succeededOrFailed()
+  displayName: 'Publish Allure Artifacts'
